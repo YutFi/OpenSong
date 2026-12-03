@@ -27,18 +27,18 @@ export function NowPlaying() {
   }, [open])
   if (!open || !track) return null
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Now playing" className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-bg safe-t">
+    <div role="dialog" aria-modal="true" aria-label="Now playing" className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-bg pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {track.artworkUrl && <img src={track.artworkUrl} alt="" className="h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/70 to-bg" />
       </div>
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-6 pb-8 pt-3">
-        <div className="flex items-center justify-between">
+      <div className="np-body mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="np-head flex items-center justify-between">
           <IconButton label="Close now playing" onClick={close}><ChevronDown size={24} /></IconButton>
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Now playing</span>
           <IconButton label="Queue" onClick={() => { close(); useUI.getState().setQueue(true) }}><ListMusic size={20} /></IconButton>
         </div>
-        <Artwork src={track.artworkUrl} blobKey={track.artworkBlobKey} title={track.title} className="mx-auto w-full max-w-sm shadow-2xl" rounded="rounded-3xl" />
+        <Artwork src={track.artworkUrl} blobKey={track.artworkBlobKey} title={track.title} className="np-art mx-auto w-full max-w-sm shadow-2xl" rounded="rounded-3xl" />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-xl font-bold">{track.title}</h2>
