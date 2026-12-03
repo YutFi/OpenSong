@@ -5,6 +5,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- YouTube: local quota estimate (search 100 units, list calls 1) with a meter in Settings, a clear "quota used up" state that pauses YouTube calls until the next Pacific day, a **Check key** button that explains invalid keys, a disabled API and referrer restrictions, result pagination (`searchVideos`) and channel search (`searchChannels`) in the provider, merging of identical simultaneous requests, and no search for queries under 3 characters.
+- The HTTP layer keeps the error body of failed requests and supports cancelling a request before it is sent (`beforeNetwork`, `NoRetryError`).
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
@@ -15,6 +17,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- 13 new tests for the YouTube quota, error classification, paging, channel mapping and key validation. They use a stubbed `fetch` and hand-written response bodies (**mocked**); they do not show how the live API behaves.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]
