@@ -413,6 +413,15 @@ test('auto-play UI: toggle, Up Next, queue sections and add-to-my-queue (desktop
   await page.screenshot({ path: 'e2e/shots/autoplay-nowplaying-phone.png' })
 })
 
+test('Settings → Music sources shows what each source can do, and YouTube says it has no equaliser', async ({ page }) => {
+  await page.goto('/#/settings')
+  const lists = page.getByRole('list', { name: 'What this source can do' })
+  await expect(lists).toHaveCount(6)
+  await expect(lists.filter({ hasText: 'Plays only in the source’s own player' })).toHaveCount(1)
+  await expect(lists.filter({ hasText: 'No equaliser or visualiser' }).first()).toBeVisible()
+  await expect(lists.filter({ hasText: 'Information only' })).toHaveCount(2)
+})
+
 test('drag and drop: dropping a WAV anywhere in the window shows a hint and adds it to the library', async ({ page }) => {
   await page.goto('/#/')
   const b64 = makeWav({}).toString('base64')
