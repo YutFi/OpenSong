@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useUI } from '../store/ui'
 import type { Release, Track } from '../types'
 import { AvailabilityBadge } from './Badges'
@@ -61,5 +61,19 @@ describe('TrackRow', () => {
     expect(screen.getByRole('button', { name: 'Play Song' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Add to favourites' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /More actions for Song/ })).toBeInTheDocument()
+  })
+})
+
+describe('YouTubeKeyCheck (fetch is mocked)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('shows the estimated quota, disables the button without a key, and explains a rejected key', async () => {
+    const { YouTubeKeyCheck } = await import('./YouTubeKeyCheck')
+    const { rerender } = render(<YouTubeKeyCheck apiKey="" />)
+    expect(screen.getByRole('button', { name: /Check key/ })).toBeDisabled()
+    expect(screen.getByRole('progressbar', { name: /quota/i })).toBeInTheDocument()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: { message: 'API key not valid.', details: [{ reason: 'API_KEY_INVALID' }] } }), { status: 400 })))
+    rerender(<YouTubeKeyCheck apiKey={'Z'.repeat(39)} />)
+    await userEvent.click(screen.getByRole('button', { name: /Check key/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/rejected this API key/)
   })
 })
