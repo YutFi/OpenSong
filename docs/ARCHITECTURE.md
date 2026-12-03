@@ -72,6 +72,10 @@ See [PROVIDERS.md](PROVIDERS.md).
 
 Affinity per artist and genre = sum over listening history of weight × 0.5^(age / 30 days), with plays and completions positive, skips negative, favourites +3 / +2 and follows +4. A candidate scores affinity + 0.6 × genre affinity + freshness + playability − repeat penalty, and must be relevant to the user's taste. Each result carries human-readable `reasons`. Nothing leaves the device.
 
+## Auto-play (`src/lib/autoplay.ts`, `src/store/player.ts`)
+
+The queue is always ordered: played songs, the current song, **your queue** (manual), then **auto-play** songs (`queueOrigin: 'auto'`). Adding, "play next", reordering and shuffle respect that partition, so your songs are never overwritten or moved behind recommendations. When fewer than three songs are left (or the queue ends), `refillAuto` asks `generateAutoTracks` for up to a batch of songs. It scores the local library, favourites, playlists, catalogue and history (genre / artist affinity, playable first, penalties for the current song, recent plays, repeated artists, failed songs and duplicates), and only if that is not enough looks up the seed's genres (MusicBrainz tags, then up to three providers' `byGenre`, with cooldowns). A local file's artist is never sent anywhere. YouTube songs are only used when the seed is itself a YouTube song, and only through the official player. A generation counter, an AbortController and a single in-flight request make stale or duplicate results harmless, and the end-of-song path is guarded so `nearEnd` and `ended` cannot both advance. Repeat modes and the Auto-play switch (Settings, persisted) disable generation.
+
 ## Statistics (`src/lib/stats.ts`)
 
 A track counts as a play after min(30 s, 50 % of its duration). Ranges are calendar-based (weeks start Monday, local time); sessions are separated by 30 minutes of silence. The "listener type" is a fixed set of rules over the same numbers and shows its reason.

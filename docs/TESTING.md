@@ -8,7 +8,7 @@
 
 Run: `npm test`, then `npm run build && npm run e2e`.
 
-## End-to-end scenarios (16)
+## End-to-end scenarios (19)
 
 1. Home renders and the app stays usable when every provider is unreachable; Refresh finishes without errors.
 2. Every route renders without a crash.
@@ -27,6 +27,11 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 14. New releases on a 390 px phone: no element wider than the screen, switch labels visible as text, "Listen now" is the automatic default when something is playable.
 15. A YouTube track plays in the visible embed (fake `YT.Player`): at least 200 × 200 px, nothing covering its corners or centre, above the phone's bottom bar, notifications kept clear of it; pause / resume / next go to the embed; closing pauses; a local file hands playback back to the audio engine.
 16. YouTube is opt-in: no request to any YouTube or Google host before it is turned on.
+17. Auto-play: play ONE imported song with nothing else queued and do nothing; the real Web Audio `ended` event moves playback on through the other two songs by itself.
+18. Auto-play off: the song ends and playback stops; nothing is added to the queue.
+19. Auto-play UI: switch state, queue drawer sections (Now playing / Your queue / Auto-play), "add to my queue" moves a song into your queue, switching off removes only the auto songs, no horizontal overflow on a 390 px phone, Up next card on Now playing.
+
+Auto-play is also covered by unit tests: `src/lib/queueLogic.auto.test.ts` (queue partition helpers), `src/lib/autoplay.test.ts` (recommendation rules: current song, recent window, artist repeats, duplicates, playability, licensing; request limits: cooldown, failure pause, offline, privacy) and `src/store/player.autoplay.test.ts` (store with fake audio backends: auto-advance, empty-queue generation, manual priority, off switch, skipping unavailable songs, no double advance or double generation, stale results discarded, shuffle / repeat / crossfade still honoured).
 
 ## Methodology notes
 

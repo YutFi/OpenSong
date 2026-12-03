@@ -338,3 +338,75 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(js.some((j) => /metadata-/.test(j.url))).toBe(false) // music-metadata (~300 KB) only loads when files are imported
   expect(total).toBeLessThan(700 * 1024)
 })
+
+// ---- Smart auto-play: real audio, real `ended` events from the Web Audio engine ----
+const blockProviders = (page: Page) => page.route(/^https?:\/\/(?!(127\.0\.0\.1|localhost))/, (r) => r.abort())
+const importThree = async (page: Page) => {
+  await page.goto('/#/library')
+  await page.setInputFiles('input[aria-label="Choose audio files"]', [
+    { name: 'a.wav', mimeType: 'audio/wav', buffer: makeWav({ title: 'Alpha', artist: 'Ann', freq: 440, seconds: 2 }) },
+    { name: 'b.wav', mimeType: 'audio/wav', buffer: makeWav({ title: 'Bravo', artist: 'Ben', freq: 660, seconds: 2 }) },
+    { name: 'c.wav', mimeType: 'audio/wav', buffer: makeWav({ title: 'Charlie', artist: 'Cy', freq: 880, seconds: 2 }) },
+  ])
+  await expect(page.getByText('Charlie').first()).toBeVisible()
+}
+const now = (page: Page) => page.evaluate(() => { const s = (window as any).__opensong.usePlayer.getState(); return s.queue[s.index]?.title ?? null })
+
+test('auto-play: playing ONE song continues by itself into other songs when it ends', async ({ page }) => {
+  await blockProviders(page)
+  await importThree(page)
+  const titles = await page.evaluate(async () => { const { db, usePlayer } = (window as any).__opensong; const all = await db.tracks.toArray(); all.sort((a: any, b: any) => a.title.localeCompare(b.title)); await usePlayer.getState().playTrack(all[0]); return all.map((t: any) => t.title) })
+  await page.waitForFunction(() => (window as any).__opensong.usePlayer.getState().status === 'playing', null, { timeout: 15_000 })
+  expect(await now(page)).toBe(titles[0])
+  // nothing touches the player now: the engine's own `ended` has to move us on, twice
+  const seen = new Set<string>([titles[0]])
+  await expect.poll(async () => { const n = await now(page); if (n) seen.add(n); return seen.size }, { timeout: 30_000, intervals: [250] }).toBe(3)
+  const s = await page.evaluate(() => { const p = (window as any).__opensong.usePlayer.getState(); return { status: p.status, autoLoading: p.autoLoading } })
+  expect(['playing', 'loading']).toContain(s.status)
+  expect(s.autoLoading).toBe(false)
+})
+
+test('auto-play off: the player stops after the last manual song and generates nothing', async ({ page }) => {
+  await blockProviders(page)
+  await importThree(page)
+  await page.evaluate(async () => { const { db, usePlayer } = (window as any).__opensong; const all = await db.tracks.toArray(); usePlayer.getState().setAutoPlay(false); await usePlayer.getState().playTrack(all[0]) })
+  await page.waitForFunction(() => (window as any).__opensong.usePlayer.getState().status === 'playing', null, { timeout: 15_000 })
+  await expect.poll(() => page.evaluate(() => (window as any).__opensong.usePlayer.getState().status), { timeout: 20_000 }).not.toBe('playing')
+  const q = await page.evaluate(() => (window as any).__opensong.usePlayer.getState().queue.length)
+  expect(q).toBe(1)
+})
+
+test('auto-play UI: toggle, Up Next, queue sections and add-to-my-queue (desktop and phone)', async ({ page }) => {
+  await blockProviders(page)
+  await importThree(page)
+  await page.evaluate(async () => { const { db, usePlayer } = (window as any).__opensong; const all = await db.tracks.toArray(); all.sort((a: any, b: any) => a.title.localeCompare(b.title)); await usePlayer.getState().playTrack(all[0]) })
+  await page.waitForFunction(() => (window as any).__opensong.usePlayer.getState().queue.length >= 3, null, { timeout: 15_000 })
+  const toggle = page.getByRole('switch', { name: /auto-?play/i }).first()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: /queue/i }).first().click()
+  const drawer = page.getByRole('dialog', { name: 'Queue' })
+  await expect(drawer.getByRole('region', { name: 'Auto-play' })).toBeVisible()
+  await expect(drawer.getByRole('region', { name: 'Now playing' })).toBeVisible()
+  await page.screenshot({ path: 'e2e/shots/autoplay-desktop.png' })
+  await page.getByRole('button', { name: /add .* to my queue/i }).first().click()
+  await expect(drawer.getByRole('region', { name: 'Your queue' })).toBeVisible()
+  // turning the switch off removes the auto songs but keeps ours
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => (window as any).__opensong.usePlayer.getState().setAutoPlay(false))
+  const left = await page.evaluate(() => (window as any).__opensong.usePlayer.getState().queue.filter((t: any) => t.queueOrigin === 'auto').length)
+  expect(left).toBe(0)
+  expect(await page.evaluate(() => (window as any).__opensong.usePlayer.getState().queue.length)).toBe(2)
+  // phone
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.evaluate(() => (window as any).__opensong.usePlayer.getState().setAutoPlay(true))
+  await page.waitForTimeout(500)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+  await page.screenshot({ path: 'e2e/shots/autoplay-phone.png' })
+  await page.getByRole('button', { name: 'Close' }).first().click({ force: true }).catch(() => {})
+  await page.evaluate(() => (window as any).__opensong.usePlayer.getState())
+  await page.getByRole('button', { name: 'Open now playing' }).first().click({ force: true })
+  await expect(page.getByText(/up next/i).first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  await page.screenshot({ path: 'e2e/shots/autoplay-nowplaying-phone.png' })
+})

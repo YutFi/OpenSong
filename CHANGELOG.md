@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Smart auto-play: play one song and OpenSong keeps going by itself. When your queue runs low it quietly adds similar songs (same genre or artists you already listen to, played songs and recent repeats avoided, playable songs first). Your own queue always plays first and is never reordered; recommended songs are marked "Auto" and sit after it. New Up next card on Now playing, a queue drawer split into Your queue / Auto-play with clear, move, remove and "add to my queue", an Auto-play switch in the player and in Settings (on by default, remembered), and a setting for how many recent songs to avoid repeating. Turn it off and nothing is added and playback stops when your queue ends.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 

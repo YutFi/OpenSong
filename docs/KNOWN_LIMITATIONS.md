@@ -11,6 +11,8 @@ An honest list of what is unverified, unfinished or inherently limited. If you f
 | ListenBrainz and Internet Archive | Response shapes were compared with real responses, but the adapters have not been run from a browser against the live services (including whether their endpoints answer cross-origin requests from a deployed page). |
 | CORS on audio hosts | The equaliser and visualiser need the audio host to send CORS headers. When it does not, OpenSong falls back to plain playback and says so. Which hosts do and do not is unknown until tested live. |
 | Lock-screen / background playback | The Media Session API is wired and the engine keeps persistent elements, but this was not tried on real iOS or Android devices. |
+| Auto-play on real phones | Continuous playback into auto-added songs was proven only in headless desktop Chromium with real audio. Not tried on iOS Safari or Android Chrome; with the screen locked, a browser may pause the page between songs (same caveat as lock-screen playback above). |
+| Auto-play recommendation quality | A rule-based heuristic over your own library, history and public genre tags, not a trained model. With a tiny library and no network it can only repeat what you have. Network lookups were exercised with fakes only; live MusicBrainz / provider behaviour is unverified. |
 | Browsers | Only desktop Chrome (plus a 390 px emulated viewport) was tested. Firefox and Safari are untested. |
 | GitHub Actions and Pages | Workflow YAML parses; nothing has run on GitHub. |
 | Notifications for followed artists | Implemented behind the browser permission, only fires while the app is open or running; not tested in a real browser prompt flow. |
@@ -20,6 +22,8 @@ An honest list of what is unverified, unfinished or inherently limited. If you f
 | Large libraries | Audio is stored in IndexedDB; quotas and eviction behaviour vary by browser. Not load-tested. |
 
 ## By design
+
+- Auto-play is on by default. It never adds YouTube songs unless the song you started is from YouTube, and it does nothing in Repeat all / Repeat one (the queue loops instead). The Auto-play switch turns it off everywhere.
 
 - **No background sync.** Catalogue updates happen only while OpenSong is open (on launch, periodically, on focus, on reconnect, or manually). A web app cannot run when closed.
 - **No catalogue of commercial music.** Only freely licensed and public-domain music, plus your own files.

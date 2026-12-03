@@ -62,6 +62,10 @@ export interface Settings {
   archiveFormat: 'mp3' | 'ogg'
   recommendations: boolean
   recordHistory: boolean
+  /** Keep playing recommended songs when the queue runs out. */
+  autoPlay: boolean
+  /** Auto-play avoids repeating anything among this many most recently played tracks. */
+  autoPlayAvoidRecent: number
   crossfade: number
   speed: number
   resumeSession: boolean
@@ -95,6 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
   youtubeApiKey: '', youtubeRegion: 'US',
   jamendoFormat: 'mp32', archiveFormat: 'mp3',
   recommendations: true, recordHistory: true,
+  autoPlay: true, autoPlayAvoidRecent: 25,
   crossfade: 0, speed: 1, resumeSession: true, bypassProcessing: false,
   notifications: false, autoSync: true, lowPower: false,
   volume: 0.8, muted: false,

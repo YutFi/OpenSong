@@ -37,6 +37,8 @@ export interface Track {
   /** Local-only: original file name (used for M3U export). */
   fileName?: string
   addedAt?: number
+  /** Set only on queue entries OpenSong's auto-play added. Entries the user chose have no mark (the manual queue). */
+  queueOrigin?: 'auto'
 }
 
 /** A discovered release (single / album / EP / item) in the local catalogue. */
