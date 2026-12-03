@@ -170,7 +170,9 @@ test('works offline after first load (app shell + local library)', async ({ page
 test('mobile viewport: bottom navigation, no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/')
-  await expect(page.getByRole('navigation').last()).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Main' }).last()
+  await expect(nav).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Explore', 'Search', 'Library', 'Settings'])
   for (const r of ['', 'new', 'library', 'equaliser', 'settings', 'stats']) {
     await page.goto(`/#/${r}`)
     await page.waitForTimeout(300)
@@ -356,4 +358,36 @@ test('search: source filter chips, source and licence shown on results, a failin
   // Back to the library only: it is still there and nothing is requested from the network.
   await sources.getByRole('button', { name: 'My library' }).click()
   await expect(page.getByText('Test Tone').first()).toBeVisible()
+})
+
+test.describe('phone with a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('bottom tabs and icon buttons meet the 44 px touch target; the menu reaches every other page', async ({ page }) => {
+    await page.goto('/')
+    const links = page.getByRole('navigation', { name: 'Main' }).last().getByRole('link')
+    await expect(links).toHaveCount(5)
+    for (const l of await links.all()) { const b = (await l.boundingBox())!; expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44) }
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+    const btn = (await page.getByRole('button', { name: 'All pages' }).boundingBox())!
+    expect(btn.width).toBeGreaterThanOrEqual(44); expect(btn.height).toBeGreaterThanOrEqual(44)
+    await page.getByRole('button', { name: 'All pages' }).tap()
+    await page.getByRole('button', { name: 'Equaliser Studio' }).tap()
+    await expect(page).toHaveURL(/#\/equaliser/)
+  })
+
+  test('landscape: Now Playing shows artwork and the play button without scrolling and without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await importTone(page)
+    await play(page)
+    await page.getByRole('button', { name: 'Open now playing' }).first().click({ force: true })
+    const dlg = page.getByRole('dialog', { name: 'Now playing' })
+    await expect(dlg).toBeVisible()
+    const playBtn = dlg.getByRole('button', { name: /^(Pause|Play)$/ })
+    const box = (await playBtn.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height, 'play button inside the 390 px tall viewport').toBeLessThanOrEqual(390)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    await page.screenshot({ path: 'e2e/shots/mobile-landscape-now-playing.png' })
+  })
 })
