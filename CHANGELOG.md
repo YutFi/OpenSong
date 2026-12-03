@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- `docs/PRIVACY.md` (which host receives what, per source) and `docs/DEVICE_TESTING.md` (a checklist for testing on real iPhone, Android and Windows devices).
 - Drag audio files anywhere onto the window (desktop browsers) to add them to the library, with a drop hint. Before, only the Library page accepted drops and a missed drop would open the file in the browser. Dropped folders are not read; use Add folder.
 - Search has source filters (All sources, My library, and each enabled source). Each result shows its source and licence. An unavailable source is reported on the page instead of silently missing. With only YouTube selected, "Load more" pages through results and the Artists tab searches YouTube channels (both show their quota cost).
 - Search collapses the same recording found in several places only when artist and title match and both lengths are known and within 3 seconds; the best copy is shown with "also on …".
