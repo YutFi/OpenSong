@@ -3,8 +3,9 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { bindMediaSession } from './audio/mediaSession'
 import { engine } from './audio/engine'
 import { db } from './lib/db'
+import { DropImport } from './components/DropImport'
 import { AddToPlaylistDialog } from './components/AddToPlaylistDialog'
-import { MobileNav } from './components/MobileNav'
+import { MobileNav, MobileTopBar } from './components/MobileNav'
 import { NowPlaying } from './components/NowPlaying'
 import { PlayerBar } from './components/PlayerBar'
 import { QueueDrawer } from './components/QueueDrawer'
@@ -105,7 +106,8 @@ export default function App() {
       <div className="flex min-h-0 flex-1">
         <Sidebar />
         <main id="main" className="min-w-0 flex-1 overflow-y-auto" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + ' + (hasTrack ? '8.5rem' : '4.5rem') + ')' }}>
-          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 md:pb-6">
+          <MobileTopBar />
+          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 md:pb-6">
             <ErrorBoundary>
               <Suspense fallback={<div className="space-y-4"><Skeleton className="h-10 w-1/3" /><Skeleton className="h-64 w-full" /></div>}>
                 <Routes>
@@ -138,6 +140,7 @@ export default function App() {
       <YouTubeStage />
       <QueueDrawer />
       <AddToPlaylistDialog />
+      <DropImport />
       <Toaster />
       <Modal open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts">
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">

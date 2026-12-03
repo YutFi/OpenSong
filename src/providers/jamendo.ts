@@ -110,6 +110,7 @@ export const jamendo: MusicProvider = {
   playback: 'Full streaming for registered non-commercial apps. Needs your own free client ID (Settings → Music sources).',
   rateLimit: 'Free tier: 35,000 requests/month. OpenSong spaces calls ≥0.4 s apart and caches responses.',
   hosts: ['api.jamendo.com', '*.jamendo.com (audio and artwork)'],
+  capabilities: { playback: 'direct', key: 'required', audioProcessing: true, offline: false },
   keyRequired: true,
   isConfigured: (s) => !!s.jamendoClientId?.trim(),
 

@@ -1,7 +1,8 @@
-import { fetchJson } from '../lib/http'
+import { HttpError, fetchJson } from '../lib/http'
 import { safeUrl } from '../lib/util'
 import type { Release, Track } from '../types'
-import type { MusicProvider, ProviderContext } from './types'
+import type { ArtistResult, MusicProvider, ProviderContext } from './types'
+import { COST, YouTubeError, addUsage, canSpend, classifyYouTubeError, markExhausted } from './youtubeQuota'
 
 const API = 'https://www.googleapis.com/youtube/v3'
 const MUSIC_CATEGORY = '10'
@@ -19,7 +20,7 @@ export interface YouTubeVideo {
   status?: { embeddable?: boolean }
 }
 interface VideosResponse { items?: YouTubeVideo[] }
-interface SearchResponse { items?: { id?: { videoId?: string } }[] }
+interface SearchResponse { nextPageToken?: string; items?: { id?: { videoId?: string; channelId?: string }; snippet?: { channelTitle?: string; title?: string; thumbnails?: Record<string, { url?: string } | undefined> } }[] }
 
 /** ISO-8601 duration (PT3M25S, PT1H2M) → seconds. */
 export function parseIsoDuration(d: string | undefined): number | undefined {
@@ -77,10 +78,43 @@ export function releaseFromYouTube(v: YouTubeVideo, now = Date.now(), trending =
 const key = (ctx: ProviderContext) => ctx.settings.youtubeApiKey ?? ''
 const region = (ctx: ProviderContext) => (/^[A-Za-z]{2}$/.test(ctx.settings.youtubeRegion ?? '') ? ctx.settings.youtubeRegion!.toUpperCase() : 'US')
 
+/** Identical requests made at the same moment share one network call (and therefore one spend of quota). */
+const inflight = new Map<string, Promise<unknown>>()
+
+function withAbort<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return p
+  return new Promise<T>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason)
+    const onAbort = () => reject(signal.reason)
+    signal.addEventListener('abort', onAbort, { once: true })
+    p.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort))
+  })
+}
+
+/** Cost in quota units of one call, per Google's documented table: search.list is 100, everything else we use is 1. */
+const costOf = (path: string) => (path === 'search' ? COST.search : COST.list)
+
 async function call<T>(ctx: ProviderContext, path: string, params: Record<string, string>, ttl: number): Promise<T> {
   const qs = new URLSearchParams({ ...params, key: key(ctx) })
   const idForCache = `${path}?${new URLSearchParams(params).toString()}` // never store the API key in the cache
-  return fetchJson<T>(`${API}/${path}?${qs.toString()}`, { provider: 'youtube', minIntervalMs: 500, cacheTtl: ttl, cacheId: idForCache, signal: ctx.signal })
+  const units = costOf(path)
+  const run = inflight.get(idForCache) ?? (() => {
+    const p = fetchJson<T>(`${API}/${path}?${qs.toString()}`, {
+      provider: 'youtube', minIntervalMs: 500, cacheTtl: ttl, cacheId: idForCache,
+      // Runs only when a real request is about to be sent (not for cache hits). Stops before spending quota Google has already refused.
+      beforeNetwork: () => { if (!canSpend(units)) throw new YouTubeError('quota'); addUsage(units) },
+    }).catch((e) => {
+      if (e instanceof HttpError) {
+        const kind = classifyYouTubeError(e.status, e.body)
+        if (kind === 'quota') markExhausted()
+        throw new YouTubeError(kind, e.message)
+      }
+      throw e
+    }).finally(() => inflight.delete(idForCache))
+    inflight.set(idForCache, p)
+    return p
+  })()
+  return withAbort(run as Promise<T>, ctx.signal)
 }
 
 const PARTS = 'snippet,contentDetails,statistics,status'
@@ -101,15 +135,15 @@ export const youtube: MusicProvider = {
   playback: 'Plays inside YouTube’s official embed, which must stay visible. Equaliser, visualiser, crossfade and background play do not apply. Some videos can’t be embedded and are skipped.',
   rateLimit: 'Google’s free quota (default 10,000 units/day). Charts cost 1 unit per refresh; searches cost more, so OpenSong only searches when you do and caches results.',
   hosts: ['www.googleapis.com', 'www.youtube.com (player)', '*.ytimg.com (player script and thumbnails)'],
+  capabilities: { playback: 'embed', key: 'required', audioProcessing: false, offline: false },
   keyRequired: true,
   isConfigured: (s) => !!s.youtubeApiKey?.trim(),
 
   async search(q, ctx) {
-    const s = await call<SearchResponse>(ctx, 'search', { part: 'snippet', type: 'video', videoCategoryId: MUSIC_CATEGORY, videoEmbeddable: 'true', maxResults: '15', q }, 3600_000)
-    const ids = (s?.items ?? []).map((i) => i.id?.videoId).filter((x): x is string => !!x && ID_RE.test(x))
-    if (!ids.length) return { tracks: [], albums: [], artists: [] }
-    const j = await call<VideosResponse>(ctx, 'videos', { part: PARTS, id: ids.join(',') }, 3600_000)
-    return { tracks: (j?.items ?? []).map(mapYouTubeVideo).filter((t): t is Track => !!t), albums: [], artists: [] }
+    // search.list costs 100 units, so very short queries (typed letter by letter) are not sent to YouTube.
+    if (q.trim().length < MIN_QUERY) return { tracks: [], albums: [], artists: [] }
+    const { tracks } = await searchVideos(q, ctx)
+    return { tracks, albums: [], artists: [] }
   },
 
   async newReleases(ctx, { sinceDays, page }) {
@@ -131,4 +165,56 @@ export const youtube: MusicProvider = {
   async expand(release) {
     return release.tracks ?? []
   },
+}
+
+const MIN_QUERY = 3
+const CHANNEL_RE = /^UC[\w-]{22}$/
+
+/** One page of music-video search results. Pass the previous page's `nextPageToken` to get the next page. */
+export async function searchVideos(q: string, ctx: ProviderContext, pageToken?: string): Promise<{ tracks: Track[]; nextPageToken?: string }> {
+  const params: Record<string, string> = { part: 'snippet', type: 'video', videoCategoryId: MUSIC_CATEGORY, videoEmbeddable: 'true', maxResults: '15', q }
+  if (pageToken && /^[\w-]{1,200}$/.test(pageToken)) params.pageToken = pageToken
+  const s = await call<SearchResponse>(ctx, 'search', params, 3600_000)
+  const ids = (s?.items ?? []).map((i) => i.id?.videoId).filter((x): x is string => !!x && ID_RE.test(x))
+  const next = s?.nextPageToken && /^[\w-]{1,200}$/.test(s.nextPageToken) ? s.nextPageToken : undefined
+  if (!ids.length) return { tracks: [], nextPageToken: next }
+  const j = await call<VideosResponse>(ctx, 'videos', { part: PARTS, id: ids.join(',') }, 3600_000)
+  return { tracks: (j?.items ?? []).map(mapYouTubeVideo).filter((t): t is Track => !!t), nextPageToken: next }
+}
+
+/** Channel (artist) search. Costs 100 units, so it only runs when the user asks for artists. */
+export async function searchChannels(q: string, ctx: ProviderContext): Promise<ArtistResult[]> {
+  if (q.trim().length < MIN_QUERY) return []
+  const s = await call<SearchResponse>(ctx, 'search', { part: 'snippet', type: 'channel', maxResults: '8', q }, 3600_000)
+  const out: ArtistResult[] = []
+  for (const i of s?.items ?? []) {
+    const id = i.id?.channelId
+    const name = (i.snippet?.channelTitle ?? i.snippet?.title ?? '').replace(/\s+-\s+Topic$/i, '').trim()
+    if (!id || !CHANNEL_RE.test(id) || !name) continue
+    out.push({ id: `youtube:${id}`, name: name.slice(0, 200), source: 'youtube', sourceUrl: `https://www.youtube.com/channel/${id}` })
+  }
+  return out
+}
+
+export type KeyCheck = { ok: true } | { ok: false; kind: YouTubeError['kind']; message: string }
+
+/** Ask YouTube whether a key works, using the cheapest possible request (1 unit). */
+export async function validateYouTubeKey(apiKey: string, signal?: AbortSignal): Promise<KeyCheck> {
+  const k = apiKey.trim()
+  if (!/^[\w-]{20,60}$/.test(k)) return { ok: false, kind: 'invalid-key', message: new YouTubeError('invalid-key').message }
+  try {
+    // videos.list for one well-known public video id; the answer itself is ignored.
+    const qs = new URLSearchParams({ part: 'id', id: 'M7lc1UVf-VE', key: k })
+    addUsage(COST.list)
+    await fetchJson(`${API}/videos?${qs.toString()}`, { provider: 'youtube', retries: 0, signal })
+    return { ok: true }
+  } catch (e) {
+    if (e instanceof HttpError) {
+      const kind = classifyYouTubeError(e.status, e.body)
+      if (kind === 'quota') markExhausted()
+      return { ok: false, kind, message: new YouTubeError(kind, e.message).message }
+    }
+    if (signal?.aborted) throw e
+    return { ok: false, kind: 'network', message: new YouTubeError('network').message }
+  }
 }
