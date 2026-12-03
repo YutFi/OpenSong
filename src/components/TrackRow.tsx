@@ -90,7 +90,7 @@ export function TrackRow({ track, context, index, showAlbum = true, onRemove, re
   )
 }
 
-export function TrackList({ tracks, ...rest }: { tracks: Track[] } & Partial<Omit<Props, 'track' | 'context'>>) {
+export function TrackList({ tracks, metaFor, ...rest }: { tracks: Track[]; /** Per-row secondary text (source, licence…). */ metaFor?: (t: Track) => string | undefined } & Partial<Omit<Props, 'track' | 'context'>>) {
   const fav = useFavouriteIds()
-  return <div className="space-y-0.5">{tracks.map((t, i) => <TrackRow key={`${t.id}-${i}`} track={t} context={tracks} index={i} favourites={fav} {...rest} />)}</div>
+  return <div className="space-y-0.5">{tracks.map((t, i) => <TrackRow key={`${t.id}-${i}`} track={t} context={tracks} index={i} favourites={fav} {...rest} meta={metaFor?.(t) ?? rest.meta} />)}</div>
 }
