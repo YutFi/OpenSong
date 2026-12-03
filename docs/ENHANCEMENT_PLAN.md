@@ -48,7 +48,10 @@ Everything above ran in a headless desktop Chromium. Nothing has been run on a r
 | 5 Unified discovery | #5 (stacked on #4) |
 | 8 Windows: window-wide drag and drop | #6 |
 | 7, 9 Privacy page, real-device checklist | #7 |
-| 3 Provider capability descriptor, 6 PWA review, windowed lists | not started |
+| 3 Provider capabilities | #9 |
+| 6 PWA manifest | #10 |
+| Windowed lists for large libraries | #11 |
+| README live-app button | #8 |
 
 ## Deliberate non-goals
 
