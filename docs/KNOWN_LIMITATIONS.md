@@ -13,6 +13,7 @@ An honest list of what is unverified, unfinished or inherently limited. If you f
 | Lock-screen / background playback | The Media Session API is wired and the engine keeps persistent elements, but this was not tried on real iOS or Android devices. |
 | Auto-play on real phones | Continuous playback into auto-added songs was proven only in headless desktop Chromium with real audio. Not tried on iOS Safari or Android Chrome; with the screen locked, a browser may pause the page between songs (same caveat as lock-screen playback above). |
 | Auto-play recommendation quality | A rule-based heuristic over your own library, history and public genre tags, not a trained model. With a tiny library and no network it can only repeat what you have. Network lookups were exercised with fakes only; live MusicBrainz / provider behaviour is unverified. |
+| Windows | Never run on Windows, Edge, or a desktop PWA install. Window-wide drag and drop is tested with synthetic events only. Large libraries (thousands of tracks) are not load-tested and lists are not windowed. |
 | Phone layout | The new tab bar, top bar menu, iOS home-screen metadata and landscape Now Playing were checked only with Chromium's phone emulation and screenshots. Not seen on a real iPhone (notch and home-indicator insets, the standalone status bar, the 180 px icon) or on Android. |
 | Browsers | Only desktop Chrome (plus a 390 px emulated viewport) was tested. Firefox and Safari are untested. |
 | GitHub Actions and Pages | Workflow YAML parses; nothing has run on GitHub. |

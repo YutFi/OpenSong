@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { bindMediaSession } from './audio/mediaSession'
 import { engine } from './audio/engine'
 import { db } from './lib/db'
+import { DropImport } from './components/DropImport'
 import { AddToPlaylistDialog } from './components/AddToPlaylistDialog'
 import { MobileNav, MobileTopBar } from './components/MobileNav'
 import { NowPlaying } from './components/NowPlaying'
@@ -139,6 +140,7 @@ export default function App() {
       <YouTubeStage />
       <QueueDrawer />
       <AddToPlaylistDialog />
+      <DropImport />
       <Toaster />
       <Modal open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts">
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
