@@ -354,6 +354,8 @@ test('PWA: the manifest is installable (id, display, icons that load, shortcuts)
   for (const i of [...m.icons, ...m.shortcuts.flatMap((s: { icons: unknown[] }) => s.icons)] as { src: string }[]) {
     expect((await request.get(new URL(i.src, url).toString())).ok(), i.src).toBe(true)
   }
+})
+
 test('Settings → Music sources shows what each source can do, and YouTube says it has no equaliser', async ({ page }) => {
   await page.goto('/#/settings')
   const lists = page.getByRole('list', { name: 'What this source can do' })
