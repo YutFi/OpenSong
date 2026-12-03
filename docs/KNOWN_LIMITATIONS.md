@@ -19,7 +19,7 @@ An honest list of what is unverified, unfinished or inherently limited. If you f
 | Assistive technology | Labels, roles and keyboard support exist. No screen-reader or automated accessibility audit was done. |
 | Real-world audio files | Import tests use generated WAV files with RIFF tags plus fixtures. Tag and cover-art parsing for MP3 / FLAC / M4A relies on the `music-metadata` library and has not been exercised with a large collection. |
 | Runtime performance | Only bundle size was measured (first load: 524 KB raw, 168 KB gzipped JavaScript). There was no Lighthouse audit, no profiling on low-end phones, and no long-session memory test; the visualiser has a low-power mode that has not been benchmarked. |
-| Large libraries | Audio is stored in IndexedDB; quotas and eviction behaviour vary by browser. Not load-tested. |
+| Large libraries | List rendering is windowed (measured with 5,000 generated rows in headless desktop Chromium; no real audio, no phones). Audio is stored in IndexedDB; quotas and eviction behaviour vary by browser and are not load-tested. Windowed rows that are off screen are not in the tab order until scrolled to. |
 
 ## By design
 
