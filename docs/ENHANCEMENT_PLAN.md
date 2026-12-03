@@ -36,8 +36,19 @@ Everything above ran in a headless desktop Chromium. Nothing has been run on a r
 | 6 | YouTube: no quota counter, no "quota exhausted" state, no API-key validation button, no pagination, no artist or channel search. Quota exhaustion currently surfaces only as a generic provider error. | 4 |
 | 7 | `docs/PRIVACY.md` does not exist (the privacy information is in Settings and PROVIDERS). | 9 |
 | 8 | No test of a Dexie schema upgrade, because the schema is still v1. Any change to tables in later phases needs a versioned migration and a test. | as needed |
-| 9 | Windows: keyboard shortcuts and a fullscreen visualiser exist; there is no drag-and-drop import of audio files onto the window and no large-library (windowed list) handling. | 8 |
+| 9 | Windows: keyboard shortcuts, a fullscreen visualiser and drag-and-drop import on the Library page exist (drops elsewhere were lost and the browser would open the file). There is no large-library (windowed list) handling. | 8 |
 | 10 | Docs claim "Never run against the live YouTube Data API". This stays true until it is tried with a real key, and must be reported plainly. | all |
+
+## Status (updated as pull requests open)
+
+| Phase | Pull request |
+|---|---|
+| 2 Mobile-first UI | #3 |
+| 4 YouTube hardening | #4 |
+| 5 Unified discovery | #5 (stacked on #4) |
+| 8 Windows: window-wide drag and drop | #6 |
+| 7, 9 Privacy page, real-device checklist | #7 |
+| 3 Provider capability descriptor, 6 PWA review, windowed lists | not started |
 
 ## Deliberate non-goals
 
