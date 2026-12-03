@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Web app manifest: a stable `id`, `orientation`, and two shortcuts (Search, My Library) on the installed app's icon menu where the platform shows them.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
@@ -15,6 +16,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- Browser test that reads the built manifest and checks that its id, display mode, icons (including maskable) and shortcut icons exist and load. This checks installability criteria, not an actual install on a device.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]
