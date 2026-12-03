@@ -8,7 +8,7 @@
 
 Run: `npm test`, then `npm run build && npm run e2e`.
 
-## End-to-end scenarios (24)
+## End-to-end scenarios (31)
 
 1. Home renders and the app stays usable when every provider is unreachable; Refresh finishes without errors.
 2. Every route renders without a crash.
@@ -33,13 +33,22 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 20. Touch phone (emulated, 390 × 844): the five bottom tabs and the menu button are at least 44 × 44 px, `(pointer: coarse)` matches, and the "All pages" menu reaches the Equaliser.
 21. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
 
-These two use Chromium's touch and mobile emulation. They do not reproduce iOS Safari's viewport behaviour, the iOS audio session or real touch hardware.
+22. Large library: 600 tracks, fewer than 120 rows in the DOM, and the last track appears after scrolling to the bottom.
+23. PWA manifest: id, standalone display, 192 / 512 / maskable icons and shortcut icons all load.
+24. Settings → Music sources: six capability lists; YouTube says it plays only in its own player; the two metadata sources say "Information only".
+25. Drag and drop: a WAV dropped anywhere shows the hint and is added; on the Library page it is not imported twice. Synthetic drag events, not a real Explorer drag.
+26. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because the test blocks that host, reports the failure; "My library" brings it back.
+27. Touch phone (emulated, 390 × 844): the five bottom tabs and the menu button are at least 44 × 44 px, `(pointer: coarse)` matches, and the "All pages" menu reaches the Equaliser.
+28. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
 
-22. Auto-play: play ONE imported song with nothing else queued and do nothing; the real Web Audio `ended` event moves playback on through the other two songs by itself.
-23. Auto-play off: the song ends and playback stops; nothing is added to the queue.
-24. Auto-play UI: switch state, queue drawer sections (Now playing / Your queue / Auto-play), "add to my queue" moves a song into your queue, switching off removes only the auto songs, no horizontal overflow on a 390 px phone, Up next card on Now playing.
+
+29. Auto-play: play ONE imported song with nothing else queued and do nothing; the real Web Audio `ended` event moves playback on through the other two songs by itself.
+30. Auto-play off: the song ends and playback stops; nothing is added to the queue.
+31. Auto-play UI: switch state, queue drawer sections (Now playing / Your queue / Auto-play), "add to my queue" moves a song into your queue, switching off removes only the auto songs, no horizontal overflow on a 390 px phone, Up next card on Now playing.
 
 Auto-play is also covered by unit tests: `src/lib/queueLogic.auto.test.ts` (queue partition helpers), `src/lib/autoplay.test.ts` (recommendation rules: current song, recent window, artist repeats, duplicates, playability, licensing; request limits: cooldown, failure pause, offline, privacy) and `src/store/player.autoplay.test.ts` (store with fake audio backends: auto-advance, empty-queue generation, manual priority, off switch, skipping unavailable songs, no double advance or double generation, stale results discarded, shuffle / repeat / crossfade still honoured).
+
+These two use Chromium's touch and mobile emulation. They do not reproduce iOS Safari's viewport behaviour, the iOS audio session or real touch hardware.
 
 ## Methodology notes
 

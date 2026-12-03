@@ -49,8 +49,15 @@ export default defineConfig({
         theme_color: '#0b0b0f',
         background_color: '#0b0b0f',
         display: 'standalone',
+        id: 'opensong',
         start_url: './',
         scope: './',
+        orientation: 'any',
+        // Long-press the installed icon (Android, Windows) for direct links. Hash routes work on any static host.
+        shortcuts: [
+          { name: 'Search', short_name: 'Search', url: './#/search', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'My Library', short_name: 'Library', url: './#/library', icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+        ],
         categories: ['music', 'entertainment'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
