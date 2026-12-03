@@ -74,6 +74,7 @@ export const commons: MusicProvider = {
   playback: 'Full streaming of the original file (mostly Ogg Vorbis — some browsers, notably Safari on older iOS, can’t decode it).',
   rateLimit: 'Wikimedia asks API clients to be polite; OpenSong keeps calls ≥0.5 s apart and caches.',
   hosts: ['commons.wikimedia.org', 'upload.wikimedia.org'],
+  capabilities: { playback: 'direct', key: 'none', audioProcessing: true, offline: false },
   isConfigured: () => true,
 
   async search(query, ctx) {

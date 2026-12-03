@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Every source now declares typed capabilities (how it plays, whether it needs a key, whether the equaliser and visualiser can apply, never offline). Settings → Music sources shows them as plain-language chips. No change to how sources behave.
 - `docs/PRIVACY.md` (which host receives what, per source) and `docs/DEVICE_TESTING.md` (a checklist for testing on real iPhone, Android and Windows devices).
 - Drag audio files anywhere onto the window (desktop browsers) to add them to the library, with a drop hint. Before, only the Library page accepted drops and a missed drop would open the file in the browser. Dropped folders are not read; use Add folder.
 - Search has source filters (All sources, My library, and each enabled source). Each result shows its source and licence. An unavailable source is reported on the page instead of silently missing. With only YouTube selected, "Load more" pages through results and the Artists tab searches YouTube channels (both show their quota cost).
@@ -26,6 +27,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- Unit tests that keep each source's capabilities consistent with its declared key requirement, and a browser test for the Settings chips.
 - Browser test for window-wide drag and drop, including that the Library page's own drop target does not import twice. Uses synthetic drag events in Chromium, not a real file drag from Windows Explorer.
 - 13 new tests for the YouTube quota, error classification, paging, channel mapping and key validation. They use a stubbed `fetch` and hand-written response bodies (**mocked**); they do not show how the live API behaves.
 - Two browser tests emulate a touch phone: tab bar and icon-button sizes (44 px), the "All pages" menu, and the landscape Now Playing layout (844 × 390). These are emulation in headless Chromium, not a real device.
