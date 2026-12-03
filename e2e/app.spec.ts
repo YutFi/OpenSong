@@ -348,6 +348,8 @@ test('Settings → Music sources shows what each source can do, and YouTube says
   await expect(lists.filter({ hasText: 'Plays only in the source’s own player' })).toHaveCount(1)
   await expect(lists.filter({ hasText: 'No equaliser or visualiser' }).first()).toBeVisible()
   await expect(lists.filter({ hasText: 'Information only' })).toHaveCount(2)
+})
+
 test('drag and drop: dropping a WAV anywhere in the window shows a hint and adds it to the library', async ({ page }) => {
   await page.goto('/#/')
   const b64 = makeWav({}).toString('base64')
