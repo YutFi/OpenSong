@@ -341,6 +341,26 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(total).toBeLessThan(700 * 1024)
 })
 
+test('drag and drop: dropping a WAV anywhere in the window shows a hint and adds it to the library', async ({ page }) => {
+  await page.goto('/#/')
+  const b64 = makeWav({}).toString('base64')
+  const dt = await page.evaluateHandle((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    const d = new DataTransfer(); d.items.add(new File([bytes], 'dropped.wav', { type: 'audio/wav' })); return d
+  }, b64)
+  await page.dispatchEvent('body', 'dragenter', { dataTransfer: dt })
+  await expect(page.getByText('Drop audio files to add them to your library')).toBeVisible()
+  await page.dispatchEvent('body', 'drop', { dataTransfer: dt })
+  await expect(page.getByText('Drop audio files to add them to your library')).toHaveCount(0)
+  await expect(page.getByText(/1 added/).first()).toBeVisible({ timeout: 15_000 })
+  await page.goto('/#/library')
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+  // On the Library page its own drop target handles the drop; the window-wide one must not import it a second time.
+  await page.dispatchEvent('main', 'drop', { dataTransfer: dt })
+  await expect(page.getByText(/already in library/).first()).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText(/Adding 1 file/)).toHaveCount(0)
+})
+
 test('search: source filter chips, source and licence shown on results, a failing source is reported without breaking search', async ({ page }) => {
   // Make the failure deterministic: with real internet (CI) archive.org would answer, in a sandbox it cannot be reached.
   await page.route(/^https?:\/\/([^/]*\.)?archive\.org\//, (r) => r.abort())

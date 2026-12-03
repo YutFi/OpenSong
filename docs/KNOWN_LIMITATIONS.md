@@ -11,6 +11,7 @@ An honest list of what is unverified, unfinished or inherently limited. If you f
 | ListenBrainz and Internet Archive | Response shapes were compared with real responses, but the adapters have not been run from a browser against the live services (including whether their endpoints answer cross-origin requests from a deployed page). |
 | CORS on audio hosts | The equaliser and visualiser need the audio host to send CORS headers. When it does not, OpenSong falls back to plain playback and says so. Which hosts do and do not is unknown until tested live. |
 | Lock-screen / background playback | The Media Session API is wired and the engine keeps persistent elements, but this was not tried on real iOS or Android devices. |
+| Windows | Never run on Windows, Edge, or a desktop PWA install. Window-wide drag and drop is tested with synthetic events only. Large libraries (thousands of tracks) are not load-tested and lists are not windowed. |
 | Phone layout | The new tab bar, top bar menu, iOS home-screen metadata and landscape Now Playing were checked only with Chromium's phone emulation and screenshots. Not seen on a real iPhone (notch and home-indicator insets, the standalone status bar, the 180 px icon) or on Android. |
 | Browsers | Only desktop Chrome (plus a 390 px emulated viewport) was tested. Firefox and Safari are untested. |
 | GitHub Actions and Pages | Workflow YAML parses; nothing has run on GitHub. |
