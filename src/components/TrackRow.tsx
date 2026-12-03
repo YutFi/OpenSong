@@ -1,4 +1,5 @@
 import { Disc3, ExternalLink, Heart, ListEnd, ListPlus, ListStart, Play, Pause, Trash2, User } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLive } from '../lib/useLive'
 import { db } from '../lib/db'
@@ -90,7 +91,42 @@ export function TrackRow({ track, context, index, showAlbum = true, onRemove, re
   )
 }
 
-export function TrackList({ tracks, ...rest }: { tracks: Track[] } & Partial<Omit<Props, 'track' | 'context'>>) {
+/** Row height (56 px row + 2 px gap). Rows are fixed-height, which is what makes simple windowing possible. */
+const ROW = 58
+/** Lists longer than this render only the rows near the screen. Shorter lists render everything, as before. */
+export const WINDOW_AT = 150
+const OVERSCAN = 8
+
+/** Renders only the visible slice of a long list inside the page's scroll container (#main). No dependency. */
+function WindowedRows({ tracks, render }: { tracks: Track[]; render: (t: Track, i: number) => React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [range, setRange] = useState({ start: 0, end: 40 })
+  useLayoutEffect(() => {
+    const sc = document.getElementById('main')
+    const el = box.current
+    if (!sc || !el) { setRange({ start: 0, end: tracks.length }); return }
+    const calc = () => {
+      const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top
+      const start = Math.max(0, Math.floor(-top / ROW) - OVERSCAN)
+      const count = Math.ceil(sc.clientHeight / ROW) + OVERSCAN * 2
+      const end = Math.min(tracks.length, start + count)
+      setRange((r) => (r.start === start && r.end === end ? r : { start, end }))
+    }
+    calc()
+    sc.addEventListener('scroll', calc, { passive: true })
+    window.addEventListener('resize', calc)
+    return () => { sc.removeEventListener('scroll', calc); window.removeEventListener('resize', calc) }
+  }, [tracks.length])
+  return (
+    <div ref={box} style={{ height: tracks.length * ROW, position: 'relative' }}>
+      {tracks.slice(range.start, range.end).map((t, k) => <div key={`${t.id}-${range.start + k}`} style={{ position: 'absolute', top: (range.start + k) * ROW, left: 0, right: 0 }}>{render(t, range.start + k)}</div>)}
+    </div>
+  )
+}
+
+export function TrackList({ tracks, metaFor, ...rest }: { tracks: Track[]; /** Per-row secondary text (source, licence…). */ metaFor?: (t: Track) => string | undefined } & Partial<Omit<Props, 'track' | 'context'>>) {
   const fav = useFavouriteIds()
-  return <div className="space-y-0.5">{tracks.map((t, i) => <TrackRow key={`${t.id}-${i}`} track={t} context={tracks} index={i} favourites={fav} {...rest} />)}</div>
+  const row = (t: Track, i: number) => <TrackRow key={`${t.id}-${i}`} track={t} context={tracks} index={i} favourites={fav} {...rest} meta={metaFor?.(t) ?? rest.meta} />
+  if (tracks.length > WINDOW_AT) return <WindowedRows tracks={tracks} render={row} />
+  return <div className="space-y-0.5">{tracks.map(row)}</div>
 }

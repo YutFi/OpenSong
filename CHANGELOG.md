@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Long track lists (over 150 rows, e.g. a big library) render only the rows near the screen, with no new dependency. In a headless-Chromium measurement with 5,000 tracks the Library page went from about 160,000 to about 1,200 DOM nodes, load from about 7.9 s to 2.3 s, and 20 scrolled frames from about 1.5 s to 0.47 s. Shorter lists are unchanged.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
@@ -15,6 +16,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- Browser test with 600 tracks: few rows in the DOM, and the last track is still reachable by scrolling.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]

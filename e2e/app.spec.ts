@@ -338,3 +338,18 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(js.some((j) => /metadata-/.test(j.url))).toBe(false) // music-metadata (~300 KB) only loads when files are imported
   expect(total).toBeLessThan(700 * 1024)
 })
+
+test('large library: a 600-track list renders only the rows near the screen, yet every track is reachable by scrolling', async ({ page }) => {
+  await page.goto('/#/library')
+  await page.waitForFunction(() => (window as any).__opensong)
+  await page.evaluate(async () => {
+    await (window as any).__opensong.db.tracks.bulkPut(Array.from({ length: 600 }, (_, i) => ({ id: 'local:' + i, title: 'Song ' + i, artist: 'Artist', album: 'Album', duration: 200, source: 'local', availability: 'local', blobKey: 'b' + i, fileKey: 'f' + i, fileName: i + '.mp3', addedAt: Date.now() - i })))
+  })
+  await page.goto('/#/playlists'); await page.goto('/#/library')
+  await expect(page.getByText('Song 0', { exact: true }).first()).toBeVisible()
+  const rendered = await page.getByRole('button', { name: /^(Play|Pause) Song / }).count()
+  expect(rendered, 'rows in the DOM').toBeLessThan(120)
+  await page.evaluate(() => { const m = document.getElementById('main')!; m.scrollTop = m.scrollHeight })
+  await expect(page.getByText('Song 599', { exact: true }).first()).toBeVisible()
+  expect(await page.getByRole('button', { name: /^(Play|Pause) Song / }).count()).toBeLessThan(120)
+})
