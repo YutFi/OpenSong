@@ -6,16 +6,27 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Added
 - `docs/PRIVACY.md` (which host receives what, per source) and `docs/DEVICE_TESTING.md` (a checklist for testing on real iPhone, Android and Windows devices).
+- Search has source filters (All sources, My library, and each enabled source). Each result shows its source and licence. An unavailable source is reported on the page instead of silently missing. With only YouTube selected, "Load more" pages through results and the Artists tab searches YouTube channels (both show their quota cost).
+- Search collapses the same recording found in several places only when artist and title match and both lengths are known and within 3 seconds; the best copy is shown with "also on …".
+- YouTube: local quota estimate (search 100 units, list calls 1) with a meter in Settings, a clear "quota used up" state that pauses YouTube calls until the next Pacific day, a **Check key** button that explains invalid keys, a disabled API and referrer restrictions, result pagination (`searchVideos`) and channel search (`searchChannels`) in the provider, merging of identical simultaneous requests, and no search for queries under 3 characters.
+- The HTTP layer keeps the error body of failed requests and supports cancelling a request before it is sent (`beforeNetwork`, `NoRetryError`).
+- Phone navigation now follows the five sections Home, Explore, Search, Library and Settings. A top bar with an "All pages" menu reaches everything else (New releases, Trending, Artists, Playlists, Favourites, Recently played, Equaliser, Visualiser, Statistics).
+- iOS home-screen metadata (`apple-mobile-web-app-*`) and a 180 px touch icon.
+- Now Playing has a landscape layout for phones held sideways (artwork left, controls right, no scrolling to reach play). Left and right safe-area insets are respected for notched phones.
+- Icon buttons grow to 44 px on touch screens.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
 ### Fixed
+- The logo gradient did not render on phones because a hidden copy of the logo in the desktop sidebar owned the shared SVG id. Each logo now has its own id.
 - New releases on phones: the four filter dropdowns no longer run off the right edge (2×2 grid), and switches now show visible labels (also the Equaliser "on" switch).
 
 ### Changed
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- 13 new tests for the YouTube quota, error classification, paging, channel mapping and key validation. They use a stubbed `fetch` and hand-written response bodies (**mocked**); they do not show how the live API behaves.
+- Two browser tests emulate a touch phone: tab bar and icon-button sizes (44 px), the "All pages" menu, and the landscape Now Playing layout (844 × 390). These are emulation in headless Chromium, not a real device.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]

@@ -31,6 +31,8 @@
 html, body, #root { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 * { -webkit-tap-highlight-color: transparent; }
+button, a, [role="button"], input[type="range"] { touch-action: manipulation; }
+body { -webkit-text-size-adjust: 100%; }
 ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
 
 /* Scrollbars */
@@ -81,3 +83,11 @@ input[type="range"].os-vrange::-moz-range-thumb { background: var(--accent); }
 
 .safe-b { padding-bottom: env(safe-area-inset-bottom); }
 .safe-t { padding-top: env(safe-area-inset-top); }
+
+/* Now Playing on a phone held sideways (or any very short screen): artwork on the left, controls on the right, no scrolling to reach play. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .np-body { max-width: 60rem; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 1.5rem; row-gap: 0.75rem; align-content: start; padding-bottom: 0.75rem; }
+  .np-body > * { grid-column: 2; min-width: 0; }
+  .np-body > .np-head { grid-column: 1 / -1; }
+  .np-body > .np-art { grid-column: 1; grid-row: 2 / span 4; max-width: min(100%, calc(100dvh - 5rem)); align-self: start; }
+}

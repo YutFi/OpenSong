@@ -32,7 +32,7 @@ export function IconButton({ label, active, className, ...p }: ButtonHTMLAttribu
   return (
     <button
       type="button" aria-label={label} title={label} {...p}
-      className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:text-fg hover:bg-surface2 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-accent', active && 'text-accent hover:text-accent', className)}
+      className={cn('inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-full text-muted transition hover:text-fg hover:bg-surface2 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-accent', active && 'text-accent hover:text-accent', className)}
     />
   )
 }
