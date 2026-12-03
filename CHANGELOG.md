@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Drag audio files anywhere onto the window (desktop browsers) to add them to the library, with a drop hint. Before, only the Library page accepted drops and a missed drop would open the file in the browser. Dropped folders are not read; use Add folder.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
@@ -15,6 +16,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- Browser test for window-wide drag and drop, including that the Library page's own drop target does not import twice. Uses synthetic drag events in Chromium, not a real file drag from Windows Explorer.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]
