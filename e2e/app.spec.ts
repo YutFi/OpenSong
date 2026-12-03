@@ -340,6 +340,8 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
 })
 
 test('search: source filter chips, source and licence shown on results, a failing source is reported without breaking search', async ({ page }) => {
+  // Make the failure deterministic: with real internet (CI) archive.org would answer, in a sandbox it cannot be reached.
+  await page.route(/^https?:\/\/([^/]*\.)?archive\.org\//, (r) => r.abort())
   await importTone(page)
   await page.goto('/#/search?q=tone')
   const sources = page.getByRole('group', { name: 'Source' })

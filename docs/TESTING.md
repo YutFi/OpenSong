@@ -28,7 +28,7 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 15. A YouTube track plays in the visible embed (fake `YT.Player`): at least 200 × 200 px, nothing covering its corners or centre, above the phone's bottom bar, notifications kept clear of it; pause / resume / next go to the embed; closing pauses; a local file hands playback back to the audio engine.
 16. YouTube is opt-in: no request to any YouTube or Google host before it is turned on.
 
-17. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because that host is unreachable in the test environment, reports the failure; "My library" brings it back.
+17. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because the test blocks that host, reports the failure; "My library" brings it back.
 
 ## Methodology notes
 
