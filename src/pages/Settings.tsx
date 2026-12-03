@@ -7,6 +7,8 @@ import { PageHeader } from '../components/Section'
 import { Button, Card, Field, Input, Row, Select, Switch } from '../components/ui'
 import { useLive } from '../lib/useLive'
 import { db, wipeAll } from '../lib/db'
+import { CapabilityChips } from '../components/CapabilityChips'
+import { YouTubeKeyCheck } from '../components/YouTubeKeyCheck'
 import { exportBackup, importBackup } from '../lib/library'
 import { SHORTCUTS } from '../lib/useShortcuts'
 import { download, timeAgo } from '../lib/util'
@@ -87,6 +89,7 @@ export default function Settings() {
           {providers.map((p) => (
             <div key={p.id} className="space-y-1 py-3">
               <div className="flex items-center justify-between gap-3"><div className="min-w-0"><div className="font-medium">{p.name}</div><div className="text-xs text-muted">{p.description}</div></div><Switch label={`Use ${p.name}`} checked={s.providers[p.id] !== false} onChange={(v) => set({ providers: { ...s.providers, [p.id]: v } })} /></div>
+              <CapabilityChips caps={p.capabilities} />
               <dl className="grid gap-x-4 text-xs text-muted sm:grid-cols-2"><div><dt className="inline font-medium text-fg">Playback: </dt><dd className="inline">{p.playback}</dd></div><div><dt className="inline font-medium text-fg">Data licence: </dt><dd className="inline">{p.dataLicense}</dd></div><div><dt className="inline font-medium text-fg">Rate limit: </dt><dd className="inline">{p.rateLimit}</dd></div><div className="flex gap-3"><a className="inline-flex items-center gap-1 text-accent hover:underline" href={p.homepage} target="_blank" rel="noopener noreferrer">Website<ExternalLink size={11} /></a><a className="inline-flex items-center gap-1 text-accent hover:underline" href={p.termsUrl} target="_blank" rel="noopener noreferrer">Terms<ExternalLink size={11} /></a></div></dl>
             </div>
           ))}
@@ -99,6 +102,7 @@ export default function Settings() {
           <Field label="Your YouTube Data API key" hint={<>Free: create a key at <a className="text-accent hover:underline" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>, enable “YouTube Data API v3”, and restrict the key to this site’s address. It stays in this browser and is never included in backups. Free quota only — if it runs out, YouTube results pause until it resets.</>}>
             <Input value={s.youtubeApiKey} onChange={(e) => set({ youtubeApiKey: e.target.value.trim() })} placeholder="AIza…" autoComplete="off" spellCheck={false} aria-label="YouTube API key" />
           </Field>
+          <YouTubeKeyCheck apiKey={s.youtubeApiKey} />
           <Field label="Chart region (2-letter country code)"><Input value={s.youtubeRegion} maxLength={2} onChange={(e) => set({ youtubeRegion: e.target.value.toUpperCase().replace(/[^A-Z]/g, '') })} aria-label="YouTube region" className="w-24" /></Field>
           <ul className="list-disc space-y-1 pl-5 text-xs text-muted">
             <li><b className="text-fg">Privacy:</b> when you play a YouTube song, YouTube’s player loads from Google servers and may set cookies; Google’s terms and privacy policy apply to that. Nothing is loaded from YouTube until you turn this on and play a YouTube song.</li>

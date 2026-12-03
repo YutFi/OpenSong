@@ -170,7 +170,9 @@ test('works offline after first load (app shell + local library)', async ({ page
 test('mobile viewport: bottom navigation, no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/')
-  await expect(page.getByRole('navigation').last()).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Main' }).last()
+  await expect(nav).toBeVisible()
+  await expect(nav.getByRole('link')).toHaveText(['Home', 'Explore', 'Search', 'Library', 'Settings'])
   for (const r of ['', 'new', 'library', 'equaliser', 'settings', 'stats']) {
     await page.goto(`/#/${r}`)
     await page.waitForTimeout(300)
@@ -352,4 +354,82 @@ test('PWA: the manifest is installable (id, display, icons that load, shortcuts)
   for (const i of [...m.icons, ...m.shortcuts.flatMap((s: { icons: unknown[] }) => s.icons)] as { src: string }[]) {
     expect((await request.get(new URL(i.src, url).toString())).ok(), i.src).toBe(true)
   }
+test('Settings → Music sources shows what each source can do, and YouTube says it has no equaliser', async ({ page }) => {
+  await page.goto('/#/settings')
+  const lists = page.getByRole('list', { name: 'What this source can do' })
+  await expect(lists).toHaveCount(6)
+  await expect(lists.filter({ hasText: 'Plays only in the source’s own player' })).toHaveCount(1)
+  await expect(lists.filter({ hasText: 'No equaliser or visualiser' }).first()).toBeVisible()
+  await expect(lists.filter({ hasText: 'Information only' })).toHaveCount(2)
+})
+
+test('drag and drop: dropping a WAV anywhere in the window shows a hint and adds it to the library', async ({ page }) => {
+  await page.goto('/#/')
+  const b64 = makeWav({}).toString('base64')
+  const dt = await page.evaluateHandle((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    const d = new DataTransfer(); d.items.add(new File([bytes], 'dropped.wav', { type: 'audio/wav' })); return d
+  }, b64)
+  await page.dispatchEvent('body', 'dragenter', { dataTransfer: dt })
+  await expect(page.getByText('Drop audio files to add them to your library')).toBeVisible()
+  await page.dispatchEvent('body', 'drop', { dataTransfer: dt })
+  await expect(page.getByText('Drop audio files to add them to your library')).toHaveCount(0)
+  await expect(page.getByText(/1 added/).first()).toBeVisible({ timeout: 15_000 })
+  await page.goto('/#/library')
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+  // On the Library page its own drop target handles the drop; the window-wide one must not import it a second time.
+  await page.dispatchEvent('main', 'drop', { dataTransfer: dt })
+  await expect(page.getByText(/already in library/).first()).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText(/Adding 1 file/)).toHaveCount(0)
+})
+
+test('search: source filter chips, source and licence shown on results, a failing source is reported without breaking search', async ({ page }) => {
+  // Make the failure deterministic: with real internet (CI) archive.org would answer, in a sandbox it cannot be reached.
+  await page.route(/^https?:\/\/([^/]*\.)?archive\.org\//, (r) => r.abort())
+  await importTone(page)
+  await page.goto('/#/search?q=tone')
+  const sources = page.getByRole('group', { name: 'Source' })
+  await expect(sources.getByRole('button')).toContainText(['All sources', 'My library'])
+  // Local file: found, labelled with its source.
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+  await expect(page.getByText(/This device/).first()).toBeVisible()
+  // Only one external source: the local file is filtered out, and because the host is unreachable here the failure is said out loud.
+  await sources.getByRole('button', { name: 'Internet Archive' }).click()
+  await expect(page.getByText('Test Tone')).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Internet Archive' })).toBeVisible({ timeout: 30_000 })
+  // Back to the library only: it is still there and nothing is requested from the network.
+  await sources.getByRole('button', { name: 'My library' }).click()
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+})
+
+test.describe('phone with a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('bottom tabs and icon buttons meet the 44 px touch target; the menu reaches every other page', async ({ page }) => {
+    await page.goto('/')
+    const links = page.getByRole('navigation', { name: 'Main' }).last().getByRole('link')
+    await expect(links).toHaveCount(5)
+    for (const l of await links.all()) { const b = (await l.boundingBox())!; expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44) }
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+    const btn = (await page.getByRole('button', { name: 'All pages' }).boundingBox())!
+    expect(btn.width).toBeGreaterThanOrEqual(44); expect(btn.height).toBeGreaterThanOrEqual(44)
+    await page.getByRole('button', { name: 'All pages' }).tap()
+    await page.getByRole('button', { name: 'Equaliser Studio' }).tap()
+    await expect(page).toHaveURL(/#\/equaliser/)
+  })
+
+  test('landscape: Now Playing shows artwork and the play button without scrolling and without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await importTone(page)
+    await play(page)
+    await page.getByRole('button', { name: 'Open now playing' }).first().click({ force: true })
+    const dlg = page.getByRole('dialog', { name: 'Now playing' })
+    await expect(dlg).toBeVisible()
+    const playBtn = dlg.getByRole('button', { name: /^(Pause|Play)$/ })
+    const box = (await playBtn.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height, 'play button inside the 390 px tall viewport').toBeLessThanOrEqual(390)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    await page.screenshot({ path: 'e2e/shots/mobile-landscape-now-playing.png' })
+  })
 })

@@ -92,6 +92,7 @@ export const listenbrainz: MusicProvider = {
   playback: 'Metadata only — links to MusicBrainz. No audio.',
   rateLimit: '1 request/second',
   hosts: ['api.listenbrainz.org', 'coverartarchive.org'],
+  capabilities: { playback: 'metadata', key: 'none', audioProcessing: false, offline: false },
   isConfigured: () => true,
 
   async newReleases(ctx, { sinceDays, page }) {

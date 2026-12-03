@@ -14,7 +14,15 @@ export interface FetchOptions {
   headers?: Record<string, string>
   /** Used instead of the URL as the cache key — keeps API keys out of the stored cache. */
   cacheId?: string
+  /**
+   * Called right before a real network request is sent (never for cache hits). Throw to cancel it, for example when
+   * a quota is used up. A `NoRetryError` is not retried.
+   */
+  beforeNetwork?: () => void
 }
+
+/** Thrown to stop a request without retrying it. */
+export class NoRetryError extends Error {}
 
 /** Per-provider polite request queue: one in flight at a time with a minimum interval. */
 const chains = new Map<string, Promise<unknown>>()
@@ -48,7 +56,9 @@ function record(provider: string, ok: boolean, err?: string) {
 
 export class HttpError extends Error {
   status: number
-  constructor(status: number, msg: string) { super(msg); this.status = status }
+  /** Parsed JSON error body when the server sent one (used to tell "quota exceeded" from "bad key"). */
+  body?: unknown
+  constructor(status: number, msg: string, body?: unknown) { super(msg); this.status = status; this.body = body }
 }
 
 async function rawFetch(url: string, opts: FetchOptions): Promise<unknown> {
@@ -65,7 +75,8 @@ async function rawFetch(url: string, opts: FetchOptions): Promise<unknown> {
     })
     if (res.status === 204) return null
     if (!res.ok) {
-      const e = new HttpError(res.status, `HTTP ${res.status}`)
+      const body = await res.json().catch(() => undefined)
+      const e = new HttpError(res.status, `HTTP ${res.status}`, body)
       ;(e as HttpError & { retryAfter?: number }).retryAfter = Number(res.headers.get('Retry-After')) || undefined
       throw e
     }
@@ -93,7 +104,7 @@ export async function fetchJson<T = unknown>(url: string, opts: FetchOptions): P
   let lastErr: unknown
   while (attempt <= retries) {
     try {
-      const data = await schedule(opts.provider, opts.minIntervalMs ?? 1000, () => rawFetch(url, opts))
+      const data = await schedule(opts.provider, opts.minIntervalMs ?? 1000, () => { opts.beforeNetwork?.(); return rawFetch(url, opts) })
       record(opts.provider, true)
       if (ttl > 0) await db.apiCache.put({ key: cacheKey, value: data, expires: Date.now() + ttl }).catch(() => undefined)
       return data as T
@@ -101,7 +112,7 @@ export async function fetchJson<T = unknown>(url: string, opts: FetchOptions): P
       lastErr = e
       if (opts.signal?.aborted) throw e
       const status = e instanceof HttpError ? e.status : 0
-      const retriable = status === 0 || status === 429 || status >= 500
+      const retriable = !(e instanceof NoRetryError) && (status === 0 || status === 429 || status >= 500)
       if (!retriable || attempt === retries) break
       const ra = (e as { retryAfter?: number }).retryAfter
       await sleep(ra ? ra * 1000 : 800 * 2 ** attempt)

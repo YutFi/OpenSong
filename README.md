@@ -12,6 +12,12 @@ No accounts. No ads. No subscription. No servers of ours. Your library, playlist
 
 <br />
 
+[![Open OpenSong](https://img.shields.io/badge/%E2%96%B6%20Open%20OpenSong-Live%20app%2C%20no%20sign--up-ff7a45?style=for-the-badge)](https://yutfi.github.io/OpenSong/)
+
+<sub>Opens in your browser. Nothing to install, no account. On a phone, use Share → Add to Home Screen (iPhone) or Install app (Android) to keep it on your home screen.</sub>
+
+<br />
+
 [![Version](https://img.shields.io/badge/Version-0.1.0-ff7a45?style=for-the-badge)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0-ff3d6e?style=for-the-badge)](LICENSE)
 [![Platform](https://img.shields.io/badge/Installable-PWA-6e56cf?style=for-the-badge)](#features)
@@ -25,7 +31,7 @@ No accounts. No ads. No subscription. No servers of ours. Your library, playlist
 ![Vitest](https://img.shields.io/badge/Vitest-6e9f18?style=flat-square&logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2ead33?style=flat-square&logo=playwright&logoColor=white)
 
-[Features](#features) · [How it works](#how-it-works) · [Music sources](#music-sources) · [Install](#install) · [Privacy](#privacy) · [Project structure](#project-structure) · [Known limits](#known-limits)
+[**Open the app**](https://yutfi.github.io/OpenSong/) · [Features](#features) · [How it works](#how-it-works) · [Music sources](#music-sources) · [Install](#install) · [Privacy](#privacy) · [Project structure](#project-structure) · [Known limits](#known-limits)
 
 <sub>The banner shows the app's own Equaliser and Visualiser pages playing two generated test tones (titled "Generated chord demo"). No catalogue music is shown.</sub>
 
@@ -89,6 +95,8 @@ Each track shows its licence and a link back to its source. Rate limits and the 
 
 ## Install
 
+**Just want to listen?** Open the live app: <https://yutfi.github.io/OpenSong/>. It is the version deployed from `main` by GitHub Pages, so changes in open pull requests only appear there after they are merged. The steps below are for running it yourself.
+
 Requires Node.js 22.12 or newer.
 
 ```bash
@@ -117,6 +125,7 @@ npm run licenses     # check production dependency licences
 - Search words and artist names you look up are sent to the sources you have enabled. **Settings → Privacy** lists exactly which hosts are contacted.
 - Only if you turn on the optional YouTube source and play a YouTube song: YouTube's own player loads from Google servers and may set its own cookies. OpenSong itself sets none.
 - A strict Content-Security-Policy limits the production build to those hosts.
+- Full details, written from the code: [docs/PRIVACY.md](docs/PRIVACY.md). What still needs checking on real phones and Windows: [docs/DEVICE_TESTING.md](docs/DEVICE_TESTING.md).
 
 ## Project structure
 
