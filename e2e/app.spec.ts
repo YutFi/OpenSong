@@ -338,3 +338,12 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(js.some((j) => /metadata-/.test(j.url))).toBe(false) // music-metadata (~300 KB) only loads when files are imported
   expect(total).toBeLessThan(700 * 1024)
 })
+
+test('Settings → Music sources shows what each source can do, and YouTube says it has no equaliser', async ({ page }) => {
+  await page.goto('/#/settings')
+  const lists = page.getByRole('list', { name: 'What this source can do' })
+  await expect(lists).toHaveCount(6)
+  await expect(lists.filter({ hasText: 'Plays only in the source’s own player' })).toHaveCount(1)
+  await expect(lists.filter({ hasText: 'No equaliser or visualiser' }).first()).toBeVisible()
+  await expect(lists.filter({ hasText: 'Information only' })).toHaveCount(2)
+})

@@ -11,6 +11,10 @@ OpenSong only plays what a source explicitly allows. This page lists what each a
 | **MusicBrainz** (`musicbrainz.ts`) | Search, artist discographies | Metadata only | None | 1.1 s | 24 h |
 | **YouTube** (`youtube.ts`, opt-in, off by default) | Most-popular music chart for a region; search | Plays **inside YouTube's official embedded player** (not an audio file). `ytPlayer.ts` uses only documented IFrame Player API methods | Your own free Google API key (`keyRequired`) | 0.5 s | 1-3 h |
 
+## Capabilities
+
+Each adapter sets `capabilities` (`src/providers/types.ts`): `playback` (`direct`, `embed` or `metadata`), `key` (`none` or `required`), `audioProcessing` (can the equaliser and visualiser apply) and `offline` (always `false`: remote audio is never stored). Settings shows them as chips and a unit test keeps them consistent with `keyRequired`.
+
 ## Rules every adapter follows
 
 1. **Availability is conservative.** `full` only when the source gives a stream URL *and* permits streaming. A licence label that cannot be determined means `external`, never `full`. Metadata sources always return `metadata`.

@@ -14,7 +14,7 @@ const rel = (id: string, over: Partial<Release> = {}): Release => ({
 function fakeProvider(id: string, pages: Release[][], over: Partial<MusicProvider> = {}): MusicProvider & { calls: { sinceDays: number; page: number }[] } {
   const calls: { sinceDays: number; page: number }[] = []
   return {
-    id, name: id, description: '', homepage: '', termsUrl: '', dataLicense: '', playback: '', rateLimit: '', hosts: [], isConfigured: () => true,
+    id, name: id, description: '', homepage: '', termsUrl: '', dataLicense: '', playback: '', rateLimit: '', hosts: [], capabilities: { playback: 'metadata', key: 'none', audioProcessing: false, offline: false }, isConfigured: () => true,
     calls,
     newReleases: async (_ctx, o) => { calls.push(o); return { items: pages[o.page - 1] ?? [], hasMore: o.page < pages.length } },
     ...over,

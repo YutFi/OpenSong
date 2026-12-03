@@ -39,6 +39,18 @@ export interface NewReleaseOptions {
   page: number
 }
 
+/** What a source can and cannot do, in one place the UI and tests can rely on. */
+export interface ProviderCapabilities {
+  /** `direct`: an audio file OpenSong plays itself. `embed`: only inside the source's own official player. `metadata`: information only, nothing to play. */
+  playback: 'direct' | 'embed' | 'metadata'
+  /** `required`: the user must supply their own free key. */
+  key: 'none' | 'required'
+  /** Audio can go through the equaliser, visualiser and crossfade. For `direct` sources this also needs the audio host to allow it (CORS); OpenSong says so when it does not. */
+  audioProcessing: boolean
+  /** Remote audio is never stored offline: providers have not granted that. Always false; present so the UI can state it. */
+  offline: false
+}
+
 export interface MusicProvider {
   id: string
   name: string
@@ -54,6 +66,7 @@ export interface MusicProvider {
   /** Hosts this provider contacts — shown in Settings → Privacy for transparency. */
   hosts: string[]
   keyRequired?: boolean
+  capabilities: ProviderCapabilities
   /** Whether the provider is usable with the current settings. */
   isConfigured(s: ProviderSettings): boolean
   search?(query: string, ctx: ProviderContext): Promise<SearchResults>

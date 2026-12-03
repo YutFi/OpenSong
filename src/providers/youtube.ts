@@ -101,6 +101,7 @@ export const youtube: MusicProvider = {
   playback: 'Plays inside YouTube’s official embed, which must stay visible. Equaliser, visualiser, crossfade and background play do not apply. Some videos can’t be embedded and are skipped.',
   rateLimit: 'Google’s free quota (default 10,000 units/day). Charts cost 1 unit per refresh; searches cost more, so OpenSong only searches when you do and caches results.',
   hosts: ['www.googleapis.com', 'www.youtube.com (player)', '*.ytimg.com (player script and thumbnails)'],
+  capabilities: { playback: 'embed', key: 'required', audioProcessing: false, offline: false },
   keyRequired: true,
   isConfigured: (s) => !!s.youtubeApiKey?.trim(),
 

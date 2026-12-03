@@ -7,6 +7,7 @@ import { PageHeader } from '../components/Section'
 import { Button, Card, Field, Input, Row, Select, Switch } from '../components/ui'
 import { useLive } from '../lib/useLive'
 import { db, wipeAll } from '../lib/db'
+import { CapabilityChips } from '../components/CapabilityChips'
 import { exportBackup, importBackup } from '../lib/library'
 import { SHORTCUTS } from '../lib/useShortcuts'
 import { download, timeAgo } from '../lib/util'
@@ -87,6 +88,7 @@ export default function Settings() {
           {providers.map((p) => (
             <div key={p.id} className="space-y-1 py-3">
               <div className="flex items-center justify-between gap-3"><div className="min-w-0"><div className="font-medium">{p.name}</div><div className="text-xs text-muted">{p.description}</div></div><Switch label={`Use ${p.name}`} checked={s.providers[p.id] !== false} onChange={(v) => set({ providers: { ...s.providers, [p.id]: v } })} /></div>
+              <CapabilityChips caps={p.capabilities} />
               <dl className="grid gap-x-4 text-xs text-muted sm:grid-cols-2"><div><dt className="inline font-medium text-fg">Playback: </dt><dd className="inline">{p.playback}</dd></div><div><dt className="inline font-medium text-fg">Data licence: </dt><dd className="inline">{p.dataLicense}</dd></div><div><dt className="inline font-medium text-fg">Rate limit: </dt><dd className="inline">{p.rateLimit}</dd></div><div className="flex gap-3"><a className="inline-flex items-center gap-1 text-accent hover:underline" href={p.homepage} target="_blank" rel="noopener noreferrer">Website<ExternalLink size={11} /></a><a className="inline-flex items-center gap-1 text-accent hover:underline" href={p.termsUrl} target="_blank" rel="noopener noreferrer">Terms<ExternalLink size={11} /></a></div></dl>
             </div>
           ))}

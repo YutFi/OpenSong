@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Every source now declares typed capabilities (how it plays, whether it needs a key, whether the equaliser and visualiser can apply, never offline). Settings → Music sources shows them as plain-language chips. No change to how sources behave.
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 
@@ -15,6 +16,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 - New releases opens on "Listen now" (only releases with a legal stream) when the catalogue has any; "Everything" shows info-only releases too.
 
 ### Tests
+- Unit tests that keep each source's capabilities consistent with its declared key requirement, and a browser test for the Settings chips.
 - New browser test checks that no element on New releases is wider than a 390 px screen and that switch labels are visible text.
 
 ## [0.1.0]

@@ -138,6 +138,7 @@ export const archive: MusicProvider = {
   playback: 'Full streaming for licence-labelled items. Items without a licence are listed as "external" and not played.',
   rateLimit: 'No published limit; OpenSong keeps calls ≥0.5 s apart and caches responses.',
   hosts: ['archive.org', '*.archive.org (audio, artwork)'],
+  capabilities: { playback: 'direct', key: 'none', audioProcessing: true, offline: false },
   isConfigured: () => true,
 
   async search(query, ctx) {
