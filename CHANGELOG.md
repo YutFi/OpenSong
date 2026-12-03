@@ -5,6 +5,8 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Search has source filters (All sources, My library, and each enabled source). Each result shows its source and licence. An unavailable source is reported on the page instead of silently missing. With only YouTube selected, "Load more" pages through results and the Artists tab searches YouTube channels (both show their quota cost).
+- Search collapses the same recording found in several places only when artist and title match and both lengths are known and within 3 seconds; the best copy is shown with "also on …".
 - YouTube: local quota estimate (search 100 units, list calls 1) with a meter in Settings, a clear "quota used up" state that pauses YouTube calls until the next Pacific day, a **Check key** button that explains invalid keys, a disabled API and referrer restrictions, result pagination (`searchVideos`) and channel search (`searchChannels`) in the provider, merging of identical simultaneous requests, and no search for queries under 3 characters.
 - The HTTP layer keeps the error body of failed requests and supports cancelling a request before it is sent (`beforeNetwork`, `NoRetryError`).
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.

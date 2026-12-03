@@ -338,3 +338,20 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(js.some((j) => /metadata-/.test(j.url))).toBe(false) // music-metadata (~300 KB) only loads when files are imported
   expect(total).toBeLessThan(700 * 1024)
 })
+
+test('search: source filter chips, source and licence shown on results, a failing source is reported without breaking search', async ({ page }) => {
+  await importTone(page)
+  await page.goto('/#/search?q=tone')
+  const sources = page.getByRole('group', { name: 'Source' })
+  await expect(sources.getByRole('button')).toContainText(['All sources', 'My library'])
+  // Local file: found, labelled with its source.
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+  await expect(page.getByText(/This device/).first()).toBeVisible()
+  // Only one external source: the local file is filtered out, and because the host is unreachable here the failure is said out loud.
+  await sources.getByRole('button', { name: 'Internet Archive' }).click()
+  await expect(page.getByText('Test Tone')).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'Internet Archive' })).toBeVisible({ timeout: 30_000 })
+  // Back to the library only: it is still there and nothing is requested from the network.
+  await sources.getByRole('button', { name: 'My library' }).click()
+  await expect(page.getByText('Test Tone').first()).toBeVisible()
+})
