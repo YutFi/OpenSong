@@ -8,7 +8,7 @@
 
 Run: `npm test`, then `npm run build && npm run e2e`.
 
-## End-to-end scenarios (17)
+## End-to-end scenarios (21)
 
 1. Home renders and the app stays usable when every provider is unreachable; Refresh finishes without errors.
 2. Every route renders without a crash.
@@ -29,6 +29,12 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 16. YouTube is opt-in: no request to any YouTube or Google host before it is turned on.
 
 17. Settings → Music sources: six capability lists; YouTube says it plays only in its own player; the two metadata sources say "Information only".
+18. Drag and drop: a WAV dropped anywhere shows the hint and is added; on the Library page it is not imported twice. Synthetic drag events, not a real Explorer drag.
+19. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because the test blocks that host, reports the failure; "My library" brings it back.
+20. Touch phone (emulated, 390 × 844): the five bottom tabs and the menu button are at least 44 × 44 px, `(pointer: coarse)` matches, and the "All pages" menu reaches the Equaliser.
+21. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
+
+These two use Chromium's touch and mobile emulation. They do not reproduce iOS Safari's viewport behaviour, the iOS audio session or real touch hardware.
 
 ## Methodology notes
 
