@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- `docs/PRIVACY.md` (which host receives what, per source) and `docs/DEVICE_TESTING.md` (a checklist for testing on real iPhone, Android and Windows devices).
 - Optional YouTube source (off by default, your own free Google API key): popular music chart and search, played in YouTube's official visible embedded player. No audio extraction. Equaliser, visualiser, crossfade, speed and background play do not apply to these songs. Catalogue entries from YouTube are removed after 30 days.
 - "Listen now" shelf on Home with recent releases you can play.
 

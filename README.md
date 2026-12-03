@@ -117,6 +117,7 @@ npm run licenses     # check production dependency licences
 - Search words and artist names you look up are sent to the sources you have enabled. **Settings → Privacy** lists exactly which hosts are contacted.
 - Only if you turn on the optional YouTube source and play a YouTube song: YouTube's own player loads from Google servers and may set its own cookies. OpenSong itself sets none.
 - A strict Content-Security-Policy limits the production build to those hosts.
+- Full details, written from the code: [docs/PRIVACY.md](docs/PRIVACY.md). What still needs checking on real phones and Windows: [docs/DEVICE_TESTING.md](docs/DEVICE_TESTING.md).
 
 ## Project structure
 
