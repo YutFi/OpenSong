@@ -123,6 +123,8 @@ export default function Settings() {
       </Group>
 
       <Group title="Playback">
+        <Row title="Auto-play" desc="When your queue ends, keep playing songs that suit what you are listening to. Your own queue always plays first. Off: playback stops after the last song you queued."><Switch label="Auto-play" checked={s.autoPlay} onChange={(v) => usePlayer.getState().setAutoPlay(v)} /></Row>
+        <Row title="Avoid repeats from the last" desc="Auto-play will not pick anything you played within this many songs"><Select aria-label="Auto-play repeat window" className="w-auto" value={s.autoPlayAvoidRecent} onChange={(e) => set({ autoPlayAvoidRecent: Number(e.target.value) })}>{[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} songs</option>)}</Select></Row>
         <Row title="Resume where I left off" desc="Restores the queue and position on next launch"><Switch label="Resume session" checked={s.resumeSession} onChange={(v) => set({ resumeSession: v })} /></Row>
         <Row title="Skip audio processing for online streams" desc="Plays streams on a plain element. Turn on if lock-screen playback misbehaves on your phone — the equaliser and visualiser then won’t affect online music."><Switch label="Bypass processing" checked={s.bypassProcessing} onChange={(v) => set({ bypassProcessing: v })} /></Row>
         <p className="text-xs text-muted">Crossfade, speed and the equaliser are on the <a className="text-accent hover:underline" href="#/equaliser">Equaliser page</a>.</p>

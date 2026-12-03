@@ -8,7 +8,7 @@
 
 Run: `npm test`, then `npm run build && npm run e2e`.
 
-## End-to-end scenarios (23)
+## End-to-end scenarios (26)
 
 1. Home renders and the app stays usable when every provider is unreachable; Refresh finishes without errors.
 2. Every route renders without a crash.
@@ -27,7 +27,6 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 14. New releases on a 390 px phone: no element wider than the screen, switch labels visible as text, "Listen now" is the automatic default when something is playable.
 15. A YouTube track plays in the visible embed (fake `YT.Player`): at least 200 × 200 px, nothing covering its corners or centre, above the phone's bottom bar, notifications kept clear of it; pause / resume / next go to the embed; closing pauses; a local file hands playback back to the audio engine.
 16. YouTube is opt-in: no request to any YouTube or Google host before it is turned on.
-
 17. Large library: 600 tracks, fewer than 120 rows in the DOM, and the last track appears after scrolling to the bottom.
 18. PWA manifest: id, standalone display, 192 / 512 / maskable icons and shortcut icons all load.
 19. Settings → Music sources: six capability lists; YouTube says it plays only in its own player; the two metadata sources say "Information only".
@@ -37,6 +36,12 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 23. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
 
 These two use Chromium's touch and mobile emulation. They do not reproduce iOS Safari's viewport behaviour, the iOS audio session or real touch hardware.
+
+24. Auto-play: play ONE imported song with nothing else queued and do nothing; the real Web Audio `ended` event moves playback on through the other two songs by itself.
+25. Auto-play off: the song ends and playback stops; nothing is added to the queue.
+26. Auto-play UI: switch state, queue drawer sections (Now playing / Your queue / Auto-play), "add to my queue" moves a song into your queue, switching off removes only the auto songs, no horizontal overflow on a 390 px phone, Up next card on Now playing.
+
+Auto-play is also covered by unit tests: `src/lib/queueLogic.auto.test.ts` (queue partition helpers), `src/lib/autoplay.test.ts` (recommendation rules: current song, recent window, artist repeats, duplicates, playability, licensing; request limits: cooldown, failure pause, offline, privacy) and `src/store/player.autoplay.test.ts` (store with fake audio backends: auto-advance, empty-queue generation, manual priority, off switch, skipping unavailable songs, no double advance or double generation, stale results discarded, shuffle / repeat / crossfade still honoured).
 
 ## Methodology notes
 

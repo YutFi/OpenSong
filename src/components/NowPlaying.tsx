@@ -7,6 +7,8 @@ import { usePlayer } from '../store/player'
 import { useUI } from '../store/ui'
 import { formatDate } from '../lib/util'
 import { Artwork } from './Artwork'
+import { AutoPlayToggle } from './AutoPlayToggle'
+import { UpNext } from './UpNext'
 import { AvailabilityBadge, sourceName } from './Badges'
 import { ProgressBar, TransportControls, VolumeControl, useCurrentFav } from './PlayerBar'
 import { Visualizer } from './Visualizer'
@@ -51,6 +53,8 @@ export function NowPlaying() {
         </div>
         <ProgressBar />
         <TransportControls big />
+        <div className="flex items-center justify-between gap-2"><AutoPlayToggle labelled /></div>
+        <UpNext />
         <div className="flex items-center justify-between"><VolumeControl />
           <div className="flex gap-1"><Link to="/equaliser" onClick={close} aria-label="Equaliser" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface2"><SlidersHorizontal size={18} /></Link>
             <Link to="/visualiser" onClick={close} aria-label="Visualiser" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface2"><Waves size={18} /></Link></div>

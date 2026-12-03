@@ -9,6 +9,7 @@ import { usePlayer } from '../store/player'
 import { useSettings } from '../store/settings'
 import { useUI } from '../store/ui'
 import { Artwork } from './Artwork'
+import { AutoPlayToggle } from './AutoPlayToggle'
 import { IconButton, Slider } from './ui'
 
 export function useCurrentFav() {
@@ -98,6 +99,7 @@ export function PlayerBar() {
         <div className="flex items-center justify-end gap-0.5">
           <Link to="/equaliser" aria-label="Equaliser" title="Equaliser" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface2 hover:text-fg"><SlidersHorizontal size={18} /></Link>
           <Link to="/visualiser" aria-label="Visualiser" title="Visualiser" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-surface2 hover:text-fg"><Waves size={18} /></Link>
+          <AutoPlayToggle />
           <IconButton label="Queue" onClick={() => ui().setQueue(!useUI.getState().queueOpen)}><ListMusic size={18} /></IconButton>
           <VolumeControl />
         </div>

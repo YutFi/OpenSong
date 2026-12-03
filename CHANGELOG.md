@@ -5,6 +5,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 ## [Unreleased]
 
 ### Added
+- Smart auto-play: play one song and OpenSong keeps going by itself. When your queue runs low it quietly adds similar songs (same genre or artists you already listen to, played songs and recent repeats avoided, playable songs first). Your own queue always plays first and is never reordered; recommended songs are marked "Auto" and sit after it. New Up next card on Now playing, a queue drawer split into Your queue / Auto-play with clear, move, remove and "add to my queue", an Auto-play switch in the player and in Settings (on by default, remembered), and a setting for how many recent songs to avoid repeating. Turn it off and nothing is added and playback stops when your queue ends.
 - Long track lists (over 150 rows, e.g. a big library) render only the rows near the screen, with no new dependency. In a headless-Chromium measurement with 5,000 tracks the Library page went from about 160,000 to about 1,200 DOM nodes, load from about 7.9 s to 2.3 s, and 20 scrolled frames from about 1.5 s to 0.47 s. Shorter lists are unchanged.
 - Web app manifest: a stable `id`, `orientation`, and two shortcuts (Search, My Library) on the installed app's icon menu where the platform shows them.
 - Every source now declares typed capabilities (how it plays, whether it needs a key, whether the equaliser and visualiser can apply, never offline). Settings → Music sources shows them as plain-language chips. No change to how sources behave.
