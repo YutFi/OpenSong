@@ -8,7 +8,7 @@
 
 Run: `npm test`, then `npm run build && npm run e2e`.
 
-## End-to-end scenarios (19)
+## End-to-end scenarios (20)
 
 1. Home renders and the app stays usable when every provider is unreachable; Refresh finishes without errors.
 2. Every route renders without a crash.
@@ -28,9 +28,10 @@ Run: `npm test`, then `npm run build && npm run e2e`.
 15. A YouTube track plays in the visible embed (fake `YT.Player`): at least 200 × 200 px, nothing covering its corners or centre, above the phone's bottom bar, notifications kept clear of it; pause / resume / next go to the embed; closing pauses; a local file hands playback back to the audio engine.
 16. YouTube is opt-in: no request to any YouTube or Google host before it is turned on.
 
-17. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because the test blocks that host, reports the failure; "My library" brings it back.
-18. Touch phone (emulated, 390 × 844): the five bottom tabs and the menu button are at least 44 × 44 px, `(pointer: coarse)` matches, and the "All pages" menu reaches the Equaliser.
-19. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
+17. Drag and drop: a WAV dropped anywhere shows the hint and is added; on the Library page it is not imported twice. Synthetic drag events, not a real Explorer drag.
+18. Search: the source filter chips exist; a local file is found and labelled "This device"; selecting a single external source hides it and, because the test blocks that host, reports the failure; "My library" brings it back.
+19. Touch phone (emulated, 390 × 844): the five bottom tabs and the menu button are at least 44 × 44 px, `(pointer: coarse)` matches, and the "All pages" menu reaches the Equaliser.
+20. Landscape phone (emulated, 844 × 390): Now Playing's play button is inside the viewport without scrolling and nothing overflows horizontally.
 
 These two use Chromium's touch and mobile emulation. They do not reproduce iOS Safari's viewport behaviour, the iOS audio session or real touch hardware.
 
