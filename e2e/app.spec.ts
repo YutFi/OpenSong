@@ -341,6 +341,21 @@ test('first load stays small: initial JS budget and the metadata parser is lazy'
   expect(total).toBeLessThan(700 * 1024)
 })
 
+test('PWA: the manifest is installable (id, display, icons that load, shortcuts)', async ({ page, request }) => {
+  await page.goto('/')
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+  const url = new URL(href!, page.url()).toString()
+  const m = await (await request.get(url)).json()
+  expect(m).toMatchObject({ id: 'opensong', display: 'standalone', start_url: './', scope: './' })
+  expect(m.shortcuts.map((s: { name: string }) => s.name)).toEqual(['Search', 'My Library'])
+  const sizes = m.icons.map((i: { sizes: string }) => i.sizes)
+  expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']))
+  expect(m.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true)
+  for (const i of [...m.icons, ...m.shortcuts.flatMap((s: { icons: unknown[] }) => s.icons)] as { src: string }[]) {
+    expect((await request.get(new URL(i.src, url).toString())).ok(), i.src).toBe(true)
+  }
+})
+
 test('Settings → Music sources shows what each source can do, and YouTube says it has no equaliser', async ({ page }) => {
   await page.goto('/#/settings')
   const lists = page.getByRole('list', { name: 'What this source can do' })
